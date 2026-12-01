@@ -110,12 +110,12 @@ jobs:
 
       - name: Verify bundle size
         # Sanity check — main.js + style.css combined should fit under
-        # 4 MB pre-gzip. Mermaid 10.9.x bundles every diagram type by
+        # 6 MB pre-gzip. Mermaid 12.x bundles every diagram type by
         # default (sequence / class / gantt / gitgraph / etc.) and the
-        # raw IIFE lands at ~3.4 MB / ~1 MB gz — that's the floor for
+        # raw IIFE lands at ~5.5 MB / ~1.6 MB gz — that's the floor for
         # a graph plugin without diagram-specific tree-shaking. The
         # budget is set generously enough to admit the current
-        # Mermaid baseline; a 4 MB ceiling still catches the obvious
+        # Mermaid baseline; a 6 MB ceiling still catches the obvious
         # "accidentally re-bundled Vue / Pinia / vue-router" mistake
         # (those alone add ~150 KB raw to the bundle). The plan's
         # "800 KB" figure referenced gzipped bytes, not raw.
@@ -124,8 +124,8 @@ jobs:
           CSS=$(stat -c%s frontend/style.css)
           TOTAL=$((MAIN + CSS))
           echo "main.js=${MAIN}B style.css=${CSS}B total=${TOTAL}B"
-          if [ $TOTAL -gt 4194304 ]; then
-            echo "::error::Bundle exceeded 4 MB budget (got ${TOTAL}B)"
+          if [ $TOTAL -gt 6291456 ]; then
+            echo "::error::Bundle exceeded 6 MB budget (got ${TOTAL}B)"
             exit 1
           fi
 

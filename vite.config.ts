@@ -21,9 +21,9 @@ import tailwindcss from '@tailwindcss/vite'
  * through `tailwind.config.ts` via `@config`); see that file for the
  * no-preflight and layer-ordering rationale.
  *
- * Mermaid 10 is bundled inside the IIFE — it's ~600 KB gz and only
+ * Mermaid 12 is bundled inside the IIFE — it's ~1.5 MB gz and only
  * loaded when the operator opens `/apps/team-graph`. CI size budget
- * is 800 KB pre-gzip (see `.github/workflows/ci.yml`). The host
+ * is 6 MB pre-gzip (see `.github/workflows/ci.yml`). The host
  * publishes Vue / Pinia on `window.*` via `publishPluginGlobals()`
  * so they stay external; everything else (Mermaid, and
  * `@spora-ai/components`) is bundled.
