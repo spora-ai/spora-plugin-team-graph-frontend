@@ -110,22 +110,41 @@ jobs:
 
       - name: Verify bundle size
         # Sanity check — main.js + style.css combined should fit under
-        # 4 MB pre-gzip. Mermaid 10.9.x bundles every diagram type by
+        # 6 MB pre-gzip. Mermaid 12.x bundles every diagram type by
         # default (sequence / class / gantt / gitgraph / etc.) and the
-        # raw IIFE lands at ~3.4 MB / ~1 MB gz — that's the floor for
-        # a graph plugin without diagram-specific tree-shaking. The
-        # budget is set generously enough to admit the current
-        # Mermaid baseline; a 4 MB ceiling still catches the obvious
-        # "accidentally re-bundled Vue / Pinia / vue-router" mistake
-        # (those alone add ~150 KB raw to the bundle). The plan's
-        # "800 KB" figure referenced gzipped bytes, not raw.
+        # raw IIFE lands at ~5.4 MB / ~1.5 MB gz — that's the floor for
+        # a graph plugin without diagram-specific tree-shaking. The plan's
+        # original "800 KB" figure referenced gzipped bytes, not raw.
         run: |
           MAIN=$(stat -c%s frontend/main.js)
           CSS=$(stat -c%s frontend/style.css)
           TOTAL=$((MAIN + CSS))
           echo "main.js=${MAIN}B style.css=${CSS}B total=${TOTAL}B"
-          if [ $TOTAL -gt 4194304 ]; then
-            echo "::error::Bundle exceeded 4 MB budget (got ${TOTAL}B)"
+          if [ $TOTAL -gt 6291456 ]; then
+            echo "::error::Bundle exceeded 6 MB budget (got ${TOTAL}B)"
+            exit 1
+          fi
+
+      - name: Verify the host globals stayed external
+        # `rollupOptions.external` lists vue and pinia; the host publishes
+        # them on `window.*`, so bundling a copy would ship a second Vue
+        # into the page and break `inject()` across the boundary.
+        #
+        # The size budget above cannot catch that: re-bundling Vue and
+        # Pinia adds ~150 KB, which fits inside the headroom the Mermaid
+        # baseline leaves. So the externals are checked directly — the
+        # IIFE wrapper ends with `(window.Vue, window.Pinia)` exactly when
+        # both stayed external, and the marker is gone when either is
+        # bundled instead.
+        run: |
+          if ! grep -q 'window\.Vue' frontend/main.js; then
+            echo "::error::vue is no longer external — the bundle must read it from window.Vue."
+            echo "::error::Check that 'vue' is still in rollupOptions.external."
+            exit 1
+          fi
+          if ! grep -q 'window\.Pinia' frontend/main.js; then
+            echo "::error::pinia is no longer external — the bundle must read it from window.Pinia."
+            echo "::error::Check that 'pinia' is still in rollupOptions.external."
             exit 1
           fi
 
