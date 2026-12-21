@@ -44,12 +44,12 @@
   },
   "overrides": {
     "js-beautify": {
-      "glob": "14.0.6",
-      "editorconfig": {
-        "minimatch": "11.0.20"
-      }
+      "glob": "14.0.6"
     },
     "@vue/language-core": {
+      "minimatch": "11.0.20"
+    },
+    "editorconfig": {
       "minimatch": "11.0.20"
     }
   }
